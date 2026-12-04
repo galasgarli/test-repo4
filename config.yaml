@@ -1,0 +1,15 @@
+# SQLMesh project configuration, written by Turbovault Studio from the project's
+# SQLMesh settings. Secrets are read from environment variables: set them where
+# you run SQLMesh. Full reference:
+# https://sqlmesh.readthedocs.io/en/stable/reference/configuration/
+
+gateways:
+  local:
+    connection:
+      type: duckdb
+
+default_gateway: local
+
+model_defaults:
+  dialect: duckdb
+  start: "2020-01-01"
