@@ -1,0 +1,45 @@
+# Written by TurboVault Studio: it reads this dbt project's manifest from here.
+# dbt parse reads the project without connecting to a warehouse; the profile
+# below only names the adapter, and its values are placeholders.
+trigger:
+  branches:
+    include: [main]
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.12"
+  - script: pip install "dbt-core>=1.8,<2" "dbt-postgres"
+    displayName: Install dbt
+  - script: |
+      mkdir -p "$(Agent.TempDirectory)/dbt"
+      cat > "$(Agent.TempDirectory)/dbt/profiles.yml" <<'PROFILES'
+      tpch_vault:
+        target: parse
+        outputs:
+          parse:
+            type: postgres
+            threads: 1
+            host: placeholder
+            port: 1
+            user: placeholder
+            password: placeholder
+            dbname: placeholder
+            schema: placeholder
+      PROFILES
+    displayName: Placeholder profile
+  - script: dbt deps --profiles-dir "$(Agent.TempDirectory)/dbt"
+    workingDirectory: $(Build.SourcesDirectory)/dbt
+    displayName: dbt deps
+  - script: dbt parse --profiles-dir "$(Agent.TempDirectory)/dbt"
+    workingDirectory: $(Build.SourcesDirectory)/dbt
+    displayName: dbt parse
+  - publish: $(Build.SourcesDirectory)/dbt/target/manifest.json
+    artifact: turbovault-dbt-manifest
+    displayName: Keep the manifest
