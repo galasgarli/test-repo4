@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: tpch
+    schema: tpch_sf1
+    tables:
+      - name: customer
+        columns:
+          - name: c_custkey
+          - name: c_name
+          - name: c_address
+          - name: c_phone
+          - name: c_mktsegment
+          - name: load_date
+      - name: orders
+        columns:
+          - name: o_orderkey
+          - name: o_custkey
+          - name: o_orderstatus
+          - name: o_totalprice
+          - name: o_orderdate
+          - name: load_date
